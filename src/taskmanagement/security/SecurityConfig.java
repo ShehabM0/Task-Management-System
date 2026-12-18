@@ -3,7 +3,6 @@ package taskmanagement.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.config.Customizer;
@@ -24,6 +23,8 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/shutdown").permitAll() // required for tests
                         .requestMatchers("/h2-console/**").permitAll() // expose H2 console
                         .requestMatchers(HttpMethod.POST, "/api/accounts").permitAll() // expose the /error endpoint
+
+                        .requestMatchers(HttpMethod.POST, "/api/tasks").authenticated() // expose the /error endpoint
                         .requestMatchers(HttpMethod.GET, "/api/tasks").authenticated() // expose the /error endpoint
                         .anyRequest().permitAll()
                 )
