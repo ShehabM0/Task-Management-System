@@ -19,6 +19,10 @@ public class CustomUserDetails implements UserDetails {
         return user.getId();
     }
 
+    public String getEmail() {
+        return user.getEmail();
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_USER"));
@@ -31,6 +35,6 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public String getUsername() {
-        return user.getEmail();
+        return getEmail();
     }
 }

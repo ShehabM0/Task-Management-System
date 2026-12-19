@@ -20,15 +20,15 @@ public class UserService {
     }
 
     @Transactional
-    public void register(RegisterRequest req) {
-        String email = req.email().trim().toLowerCase(Locale.ROOT);
+    public void register(String email, String password) {
+        email = email.trim().toLowerCase(Locale.ROOT);
 
         if(userRepository.existsByEmail(email))
             throw new EmailAlreadyExistsException("Email already exists!");
 
         User user = new User();
         user.setEmail(email);
-        user.setPassword(passwordEncoder.encode(req.password()));
+        user.setPassword(passwordEncoder.encode(password));
 
         try {
             userRepository.saveAndFlush(user);
@@ -36,5 +36,4 @@ public class UserService {
             throw new EmailAlreadyExistsException("Email already exists!");
         }
     }
-
 }
