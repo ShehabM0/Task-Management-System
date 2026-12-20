@@ -1,27 +1,31 @@
 package taskmanagement.task;
 
-import org.springframework.data.domain.Sort;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import taskmanagement.exception.TaskAssignNotAuthorizedException;
+import taskmanagement.exception.TaskNotFoundException;
+import taskmanagement.security.CustomUserDetails;
 import taskmanagement.task.dto.TaskRequest;
+import taskmanagement.task.dto.TaskResponse;
 import taskmanagement.user.User;
-import taskmanagement.user.UserRepository;
+import taskmanagement.user.UserService;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 @Service
 public class TaskService {
     private final TaskRepository taskRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
 
-    public TaskService(TaskRepository taskRepository, UserRepository userRepository) {
+    public TaskService(TaskRepository taskRepository, UserService userService) {
         this.taskRepository = taskRepository;
-        this.userRepository = userRepository;
+        this.userService = userService;
     }
 
-    public Task create(Long uid, TaskRequest taskRequest) {
-        User user = userRepository.findById(uid).orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    @Transactional
+    public TaskResponse create(Long uid, TaskRequest taskRequest) {
+        User user = userService.getById(uid);
 
         String title = taskRequest.title().trim(),
                 description = taskRequest.description().trim();
@@ -29,16 +33,67 @@ public class TaskService {
         Task task = new Task();
         task.setTitle(title);
         task.setDescription(description);
-        task.setStatus("CREATED");
 
         user.addTask(task);
 
-        return taskRepository.save(task);
+        return TaskResponse.from(taskRepository.save(task));
     }
 
-    public List<Task> getAll(String email) {
-        return (email == null) ?
-                taskRepository.findAll(Sort.by(Sort.Direction.DESC, "id")) :
-                taskRepository.findAllByAuthor_EmailOrderByIdDesc(email.trim().toLowerCase(Locale.ROOT));
+    @Transactional
+    public List<TaskResponse> getAll(String authorEmail, String assigneeEmail) {
+        authorEmail = authorEmail == null ? null : authorEmail.trim().toLowerCase(Locale.ROOT);
+        assigneeEmail = assigneeEmail == null ? null : assigneeEmail.trim().toLowerCase(Locale.ROOT);
+
+        List<Task> tasks;
+        if(authorEmail != null && assigneeEmail != null)
+            tasks = taskRepository.findAllByAuthorEmailAndAssigneeEmailOrderByIdDesc(authorEmail, assigneeEmail);
+        else if(authorEmail != null)
+            tasks = taskRepository.findAllByAuthorEmailOrderByIdDesc(authorEmail);
+        else if(assigneeEmail != null)
+            tasks = taskRepository.findAllByAssigneeEmailOrderByIdDesc(assigneeEmail);
+        else
+            tasks = taskRepository.findAllByOrderByIdDesc();
+
+        return tasks.stream().map(TaskResponse::from).toList();
+    }
+
+    @Transactional
+    public TaskResponse assign(CustomUserDetails userDetails, Long taskId, String assigneeEmail) {
+        Task task = getTaskById(taskId);
+
+        if(!isAuthor(task, userDetails))
+            throw new TaskAssignNotAuthorizedException("User isn't the author of this task!");
+
+        if(assigneeEmail.equalsIgnoreCase("none"))
+            task.setAssignee(null);
+        else {
+            User assignee = userService.getByEmail(assigneeEmail.trim().toLowerCase(Locale.ROOT));
+            task.setAssignee(assignee);
+        }
+
+        return TaskResponse.from(taskRepository.save(task));
+    }
+
+    @Transactional
+    public TaskResponse updateStatus(CustomUserDetails userDetails, Long taskId, TaskStatus taskStatus) {
+        Task task = getTaskById(taskId);
+
+        if (!isAuthor(task, userDetails) && !isAssignee(task, userDetails))
+            throw new TaskAssignNotAuthorizedException("Only the author or assignee can change status!");
+
+        task.setStatus(taskStatus);
+        return TaskResponse.from(taskRepository.save(task));
+    }
+
+    private boolean isAuthor(Task task, CustomUserDetails userDetails) {
+        return Objects.equals(task.getAuthor().getId(), userDetails.getId());
+    }
+
+    private boolean isAssignee(Task task, CustomUserDetails userDetails) {
+        return task.getAssignee() != null && Objects.equals(task.getAssignee().getId(), userDetails.getId());
+    }
+
+    private Task getTaskById(Long id) {
+        return taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException("Task not found!"));
     }
 }

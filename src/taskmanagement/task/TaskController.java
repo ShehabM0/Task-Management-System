@@ -1,20 +1,18 @@
 package taskmanagement.task;
 
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import taskmanagement.security.CustomUserDetails;
+import taskmanagement.task.dto.TaskAssignRequest;
 import taskmanagement.task.dto.TaskRequest;
 import taskmanagement.task.dto.TaskResponse;
-import taskmanagement.user.User;
+import taskmanagement.task.dto.TaskUpdateStatusRequest;
 
 import java.util.List;
-import java.util.Locale;
 
-@RestController
+@RestController()
+@RequestMapping("/api/tasks")
 public class TaskController {
     private final TaskService taskService;
 
@@ -22,15 +20,28 @@ public class TaskController {
         this.taskService = taskService;
     }
 
-    @PostMapping("/api/tasks")
-    public ResponseEntity<TaskResponse> createTask(@AuthenticationPrincipal CustomUserDetails ud, @Valid @RequestBody TaskRequest taskRequest) {
-        Task task = taskService.create(ud.getId(), taskRequest);
-        return ResponseEntity.ok(TaskResponse.from(task));
+    @PostMapping()
+    public TaskResponse createTask(@AuthenticationPrincipal CustomUserDetails ud, @Valid @RequestBody TaskRequest taskRequest) {
+        return taskService.create(ud.getId(), taskRequest);
     }
 
-    @GetMapping("/api/tasks")
-    public ResponseEntity<List<TaskResponse>> getTasks(@RequestParam(required = false) String author) {
-        List<TaskResponse> tasks = taskService.getAll(author).stream().map(TaskResponse::from).toList();
-        return ResponseEntity.ok(tasks);
+    @GetMapping()
+    public List<TaskResponse> getTasks(@RequestParam(required = false) String author,
+                                       @RequestParam(required = false) String assignee) {
+        return taskService.getAll(author, assignee);
+    }
+
+    @PutMapping("/{taskId}/assign")
+    public TaskResponse assignTask(@AuthenticationPrincipal CustomUserDetails ud,
+                                   @PathVariable Long taskId,
+                                   @Valid @RequestBody TaskAssignRequest taskAssignRequest) {
+        return taskService.assign(ud, taskId, taskAssignRequest.assignee());
+    }
+
+    @PutMapping("/{taskId}/status")
+    public TaskResponse updateTaskStatus(@AuthenticationPrincipal CustomUserDetails ud,
+                                         @PathVariable Long taskId,
+                                         @Valid @RequestBody TaskUpdateStatusRequest taskUpdateStatusRequest) {
+        return taskService.updateStatus(ud, taskId, taskUpdateStatusRequest.status());
     }
 }

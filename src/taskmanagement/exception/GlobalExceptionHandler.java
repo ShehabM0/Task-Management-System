@@ -5,28 +5,83 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import taskmanagement.exception.dto.ErrorResponse;
+import taskmanagement.exception.dto.FieldError;
+import taskmanagement.exception.dto.FieldErrorResponse;
 
-import java.util.HashMap;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(EmailAlreadyExistsException.class)
-    public ResponseEntity<Map<String, String>> handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
-    }
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationException(MethodArgumentNotValidException ex) {
-        Map<String, String> fieldsError = new HashMap<>();
-        Map<String, Object> errors = new HashMap<>(
-                Map.of("message", "Invalid data!",
-                        "error", fieldsError
+    public ResponseEntity<FieldErrorResponse> handleValidationException(MethodArgumentNotValidException ex) {
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+        List<FieldError> validationErrors = ex.getBindingResult().getFieldErrors()
+                .stream()
+                .map(err -> new FieldError(err.getField(), err.getDefaultMessage()))
+                .toList();
+
+        return ResponseEntity.status(status).body(
+                new FieldErrorResponse(
+                        status.value(),
+                        status.getReasonPhrase(),
+                        "Invalid data!",
+                        LocalDateTime.now(),
+                        validationErrors
                 )
         );
-        ex.getBindingResult().getFieldErrors().forEach(err -> fieldsError.put(err.getField(), err.getDefaultMessage()));
+    }
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
+        HttpStatus status = HttpStatus.CONFLICT;
+        return ResponseEntity.status(status).body(
+                new ErrorResponse(
+                        status.value(),
+                        status.getReasonPhrase(),
+                        ex.getMessage(),
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFound(UserNotFoundException ex) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(status).body(
+                new ErrorResponse(
+                        status.value(),
+                        status.getReasonPhrase(),
+                        ex.getMessage(),
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @ExceptionHandler(TaskNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleTaskNotFound(TaskNotFoundException ex) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
+        return ResponseEntity.status(status).body(
+                new ErrorResponse(
+                        status.value(),
+                        status.getReasonPhrase(),
+                        ex.getMessage(),
+                        LocalDateTime.now()
+                )
+        );
+    }
+
+    @ExceptionHandler(TaskAssignNotAuthorizedException.class)
+    public ResponseEntity<ErrorResponse> handleTaskAssignNotAuthorized(TaskAssignNotAuthorizedException ex) {
+        HttpStatus status = HttpStatus.FORBIDDEN;
+        return ResponseEntity.status(status).body(
+                new ErrorResponse(
+                        status.value(),
+                        status.getReasonPhrase(),
+                        ex.getMessage(),
+                        LocalDateTime.now()
+                )
+        );
     }
 }

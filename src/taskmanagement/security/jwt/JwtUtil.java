@@ -1,4 +1,4 @@
-package taskmanagement.security;
+package taskmanagement.security.jwt;
 
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;

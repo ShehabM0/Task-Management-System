@@ -1,4 +1,4 @@
-package taskmanagement.security;
+package taskmanagement.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +13,8 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import taskmanagement.security.jwt.JwtAuthEntryPoint;
+import taskmanagement.security.jwt.JwtAuthFilter;
 
 @Configuration
 public class SecurityConfig {
@@ -38,6 +40,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/accounts").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/auth/token").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/tasks/{taskId}/assign").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/tasks/{taskId}/status").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/tasks").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/tasks").authenticated()
 

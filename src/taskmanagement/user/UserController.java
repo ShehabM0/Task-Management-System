@@ -6,10 +6,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import taskmanagement.security.CustomUserDetails;
-import taskmanagement.security.JwtUtil;
+import taskmanagement.security.jwt.JwtUtil;
 import taskmanagement.user.dto.RegisterRequest;
 
-import java.util.HashMap;
 import java.util.Map;
 
 @RestController

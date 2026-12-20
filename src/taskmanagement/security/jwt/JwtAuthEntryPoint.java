@@ -1,4 +1,4 @@
-package taskmanagement.security;
+package taskmanagement.security.jwt;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

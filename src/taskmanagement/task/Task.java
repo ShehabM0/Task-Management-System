@@ -1,6 +1,7 @@
 package taskmanagement.task;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 import taskmanagement.user.User;
 
 @Entity
@@ -16,12 +17,17 @@ public class Task {
     @Column(nullable = false)
     private String description;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String status;
+    @ColumnDefault("'CREATED'")
+    private TaskStatus status = TaskStatus.CREATED;
 
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User author;
+
+    @ManyToOne
+    private User assignee;
 
     public Long getId() {
         return id;
@@ -55,11 +61,19 @@ public class Task {
         this.author = user;
     }
 
-    public String getStatus() {
+    public TaskStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(TaskStatus status) {
         this.status = status;
+    }
+
+    public User getAssignee() {
+        return assignee;
+    }
+
+    public void setAssignee(User assignee) {
+        this.assignee = assignee;
     }
 }
