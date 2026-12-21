@@ -1,11 +1,13 @@
 package taskmanagement.task;
 
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import taskmanagement.exception.TaskAssignNotAuthorizedException;
 import taskmanagement.exception.TaskNotFoundException;
 import taskmanagement.security.CustomUserDetails;
 import taskmanagement.task.dto.TaskRequest;
 import taskmanagement.task.dto.TaskResponse;
+import taskmanagement.task.dto.TasksResponse;
 import taskmanagement.user.User;
 import taskmanagement.user.UserService;
 
@@ -40,7 +42,7 @@ public class TaskService {
     }
 
     @Transactional
-    public List<TaskResponse> getAll(String authorEmail, String assigneeEmail) {
+    public List<TasksResponse> getAll(String authorEmail, String assigneeEmail) {
         authorEmail = authorEmail == null ? null : authorEmail.trim().toLowerCase(Locale.ROOT);
         assigneeEmail = assigneeEmail == null ? null : assigneeEmail.trim().toLowerCase(Locale.ROOT);
 
@@ -54,12 +56,17 @@ public class TaskService {
         else
             tasks = taskRepository.findAllByOrderByIdDesc();
 
-        return tasks.stream().map(TaskResponse::from).toList();
+        return tasks.stream().map(TasksResponse::from).toList();
+    }
+
+    @Transactional
+    public Task getById(Long id) {
+        return taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException("Task not found!"));
     }
 
     @Transactional
     public TaskResponse assign(CustomUserDetails userDetails, Long taskId, String assigneeEmail) {
-        Task task = getTaskById(taskId);
+        Task task = getById(taskId);
 
         if(!isAuthor(task, userDetails))
             throw new TaskAssignNotAuthorizedException("User isn't the author of this task!");
@@ -76,7 +83,7 @@ public class TaskService {
 
     @Transactional
     public TaskResponse updateStatus(CustomUserDetails userDetails, Long taskId, TaskStatus taskStatus) {
-        Task task = getTaskById(taskId);
+        Task task = getById(taskId);
 
         if (!isAuthor(task, userDetails) && !isAssignee(task, userDetails))
             throw new TaskAssignNotAuthorizedException("Only the author or assignee can change status!");
@@ -91,9 +98,5 @@ public class TaskService {
 
     private boolean isAssignee(Task task, CustomUserDetails userDetails) {
         return task.getAssignee() != null && Objects.equals(task.getAssignee().getId(), userDetails.getId());
-    }
-
-    private Task getTaskById(Long id) {
-        return taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException("Task not found!"));
     }
 }

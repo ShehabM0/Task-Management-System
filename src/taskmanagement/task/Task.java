@@ -2,7 +2,11 @@ package taskmanagement.task;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
+import taskmanagement.comment.Comment;
 import taskmanagement.user.User;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "tasks")
@@ -28,6 +32,10 @@ public class Task {
 
     @ManyToOne
     private User assignee;
+
+    @OneToMany(mappedBy = "task", orphanRemoval = true)
+    List<Comment> comments = new ArrayList<>();
+
 
     public Long getId() {
         return id;
@@ -75,5 +83,22 @@ public class Task {
 
     public void setAssignee(User assignee) {
         this.assignee = assignee;
+    }
+
+    public List<Comment> getComments() {
+        return comments;
+    }
+
+    public void setComments(List<Comment> comments) {
+        this.comments = comments;
+    }
+
+    public int getTotalComments() {
+        return comments.size();
+    }
+
+    public void addComment(Comment comment) {
+        comments.add(comment);
+        comment.setTask(this);
     }
 }

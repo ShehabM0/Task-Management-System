@@ -45,6 +45,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/tasks").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/tasks").authenticated()
 
+                        .requestMatchers(HttpMethod.POST, "/api/tasks/{taskId}/comments").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/tasks/{taskId}/comments").authenticated()
+
                         .anyRequest().permitAll()
                 )
                 .csrf(AbstractHttpConfigurer::disable) // allow modifying requests from tests

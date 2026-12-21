@@ -4,10 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import taskmanagement.security.CustomUserDetails;
-import taskmanagement.task.dto.TaskAssignRequest;
-import taskmanagement.task.dto.TaskRequest;
-import taskmanagement.task.dto.TaskResponse;
-import taskmanagement.task.dto.TaskUpdateStatusRequest;
+import taskmanagement.task.dto.*;
 
 import java.util.List;
 
@@ -26,8 +23,8 @@ public class TaskController {
     }
 
     @GetMapping()
-    public List<TaskResponse> getTasks(@RequestParam(required = false) String author,
-                                       @RequestParam(required = false) String assignee) {
+    public List<TasksResponse> getTasks(@RequestParam(required = false) String author,
+                                        @RequestParam(required = false) String assignee) {
         return taskService.getAll(author, assignee);
     }
 
