@@ -32,34 +32,21 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults()) // enable basic HTTP authentication
                 .exceptionHandling(e -> e.authenticationEntryPoint(unauthHandler))
                 .authorizeHttpRequests(auth -> auth
-                        // other matchers
-                        .requestMatchers("/error").permitAll() // expose the /error endpoint
-                        .requestMatchers("/actuator/shutdown").permitAll() // required for tests
-                        .requestMatchers("/h2-console/**").permitAll() // expose H2 console
-
                         .requestMatchers(HttpMethod.POST, "/api/accounts").permitAll()
-
                         .requestMatchers(HttpMethod.POST, "/api/auth/token").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/api/tasks/{taskId}/assign").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/api/tasks/{taskId}/status").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/tasks").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/tasks").authenticated()
 
-                        .requestMatchers(HttpMethod.POST, "/api/tasks/{taskId}/comments").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/tasks/{taskId}/comments").authenticated()
+                        .requestMatchers("/api/tasks/**").authenticated()
 
-                        .anyRequest().permitAll()
-                )
+                        .requestMatchers("/api/comments/**").authenticated())
                 .csrf(AbstractHttpConfigurer::disable) // allow modifying requests from tests
-                .sessionManagement(sessions ->
-                        sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS) // no session
-                )
+                .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception{
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+            throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 

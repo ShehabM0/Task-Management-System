@@ -7,6 +7,7 @@ import taskmanagement.exception.TaskNotFoundException;
 import taskmanagement.security.CustomUserDetails;
 import taskmanagement.task.dto.TaskRequest;
 import taskmanagement.task.dto.TaskResponse;
+import taskmanagement.task.dto.TaskUpdateRequest;
 import taskmanagement.task.dto.TasksResponse;
 import taskmanagement.user.User;
 import taskmanagement.user.UserService;
@@ -47,11 +48,11 @@ public class TaskService {
         assigneeEmail = assigneeEmail == null ? null : assigneeEmail.trim().toLowerCase(Locale.ROOT);
 
         List<Task> tasks;
-        if(authorEmail != null && assigneeEmail != null)
+        if (authorEmail != null && assigneeEmail != null)
             tasks = taskRepository.findAllByAuthorEmailAndAssigneeEmailOrderByIdDesc(authorEmail, assigneeEmail);
-        else if(authorEmail != null)
+        else if (authorEmail != null)
             tasks = taskRepository.findAllByAuthorEmailOrderByIdDesc(authorEmail);
-        else if(assigneeEmail != null)
+        else if (assigneeEmail != null)
             tasks = taskRepository.findAllByAssigneeEmailOrderByIdDesc(assigneeEmail);
         else
             tasks = taskRepository.findAllByOrderByIdDesc();
@@ -65,13 +66,31 @@ public class TaskService {
     }
 
     @Transactional
+    public TaskResponse update(CustomUserDetails userDetails, Long taskId, TaskUpdateRequest taskUpdateRequest) {
+        Task task = getById(taskId);
+
+        if (!isAuthor(task, userDetails) && !isAssignee(task, userDetails))
+            throw new TaskAssignNotAuthorizedException("Only the author or assignee can update task!");
+
+        String newTitle = taskUpdateRequest.title(),
+                newDescription = taskUpdateRequest.description();
+
+        if (newTitle != null)
+            task.setTitle(newTitle);
+        if (newDescription != null)
+            task.setDescription(newDescription);
+
+        return TaskResponse.from(task);
+    }
+
+    @Transactional
     public TaskResponse assign(CustomUserDetails userDetails, Long taskId, String assigneeEmail) {
         Task task = getById(taskId);
 
-        if(!isAuthor(task, userDetails))
+        if (!isAuthor(task, userDetails))
             throw new TaskAssignNotAuthorizedException("User isn't the author of this task!");
 
-        if(assigneeEmail.equalsIgnoreCase("none"))
+        if (assigneeEmail.equalsIgnoreCase("none"))
             task.setAssignee(null);
         else {
             User assignee = userService.getByEmail(assigneeEmail.trim().toLowerCase(Locale.ROOT));
@@ -90,6 +109,16 @@ public class TaskService {
 
         task.setStatus(taskStatus);
         return TaskResponse.from(taskRepository.save(task));
+    }
+
+    @Transactional
+    public void delete(CustomUserDetails userDetails, Long taskId) {
+        Task task = getById(taskId);
+
+        if (!isAuthor(task, userDetails) && !isAssignee(task, userDetails))
+            throw new TaskAssignNotAuthorizedException("Only the author or assignee can update task!");
+
+        taskRepository.delete(task);
     }
 
     private boolean isAuthor(Task task, CustomUserDetails userDetails) {
