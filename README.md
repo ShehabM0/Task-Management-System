@@ -14,7 +14,7 @@ A RESTful task management API built with Spring Boot. Users can register, authen
 
 ## Tech Stack
 
-- Java 17
+- Java 25
 - Spring Boot 3.5
 - Spring Security + JWT (JJWT)
 - Spring Data JPA
@@ -25,7 +25,7 @@ A RESTful task management API built with Spring Boot. Users can register, authen
 
 ### Prerequisites
 
-- Java 17 or newer
+- Java 25 or newer
 - The Gradle wrapper (`./gradlew`) is included — no separate Gradle install needed
 
 ### Configuration
