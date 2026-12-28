@@ -11,7 +11,7 @@ import taskmanagement.comment.exception.CommentRequestNotAuthorizedException;
 import taskmanagement.exception.dto.ErrorResponse;
 import taskmanagement.exception.dto.FieldError;
 import taskmanagement.exception.dto.FieldErrorResponse;
-import taskmanagement.task.exception.TaskAssignNotAuthorizedException;
+import taskmanagement.task.exception.TaskAccessNotAuthorizedException;
 import taskmanagement.task.exception.TaskNotFoundException;
 import taskmanagement.user.exception.EmailAlreadyExistsException;
 import taskmanagement.user.exception.UserNotFoundException;
@@ -71,8 +71,8 @@ public class GlobalExceptionHandler {
                                                 LocalDateTime.now()));
         }
 
-        @ExceptionHandler(TaskAssignNotAuthorizedException.class)
-        public ResponseEntity<ErrorResponse> handleTaskAssignNotAuthorized(TaskAssignNotAuthorizedException ex) {
+        @ExceptionHandler(TaskAccessNotAuthorizedException.class)
+        public ResponseEntity<ErrorResponse> handleTaskAssignNotAuthorized(TaskAccessNotAuthorizedException ex) {
                 HttpStatus status = HttpStatus.FORBIDDEN;
                 return ResponseEntity.status(status).body(
                                 new ErrorResponse(

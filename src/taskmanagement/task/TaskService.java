@@ -8,7 +8,7 @@ import taskmanagement.task.dto.TaskRequest;
 import taskmanagement.task.dto.TaskResponse;
 import taskmanagement.task.dto.TaskUpdateRequest;
 import taskmanagement.task.dto.TasksResponse;
-import taskmanagement.task.exception.TaskAssignNotAuthorizedException;
+import taskmanagement.task.exception.TaskAccessNotAuthorizedException;
 import taskmanagement.task.exception.TaskNotFoundException;
 import taskmanagement.user.User;
 import taskmanagement.user.UserService;
@@ -71,7 +71,7 @@ public class TaskService {
         Task task = getById(taskId);
 
         if (!isAuthor(task, userDetails) && !isAssignee(task, userDetails))
-            throw new TaskAssignNotAuthorizedException("Only the author or assignee can update task!");
+            throw new TaskAccessNotAuthorizedException("Only the author or assignee can update task!");
 
         String newTitle = taskUpdateRequest.title(),
                 newDescription = taskUpdateRequest.description();
@@ -89,7 +89,7 @@ public class TaskService {
         Task task = getById(taskId);
 
         if (!isAuthor(task, userDetails))
-            throw new TaskAssignNotAuthorizedException("User isn't the author of this task!");
+            throw new TaskAccessNotAuthorizedException("User isn't the author of this task!");
 
         if (assigneeEmail.equalsIgnoreCase("none"))
             task.setAssignee(null);
@@ -106,7 +106,7 @@ public class TaskService {
         Task task = getById(taskId);
 
         if (!isAuthor(task, userDetails) && !isAssignee(task, userDetails))
-            throw new TaskAssignNotAuthorizedException("Only the author or assignee can change status!");
+            throw new TaskAccessNotAuthorizedException("Only the author or assignee can change status!");
 
         task.setStatus(taskStatus);
         return TaskResponse.from(taskRepository.save(task));
@@ -116,8 +116,8 @@ public class TaskService {
     public void delete(CustomUserDetails userDetails, Long taskId) {
         Task task = getById(taskId);
 
-        if (!isAuthor(task, userDetails) && !isAssignee(task, userDetails))
-            throw new TaskAssignNotAuthorizedException("Only the author or assignee can update task!");
+        if (!isAuthor(task, userDetails))
+            throw new TaskAccessNotAuthorizedException("Only the author can delete task!");
 
         taskRepository.delete(task);
     }

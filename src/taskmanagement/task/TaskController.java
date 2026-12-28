@@ -11,7 +11,7 @@ import taskmanagement.task.dto.*;
 import java.util.List;
 
 @RestController()
-@RequestMapping("/api/tasks")
+@RequestMapping("/tasks")
 public class TaskController {
     private final TaskService taskService;
 
@@ -38,14 +38,14 @@ public class TaskController {
         return taskService.update(ud, taskId, taskUpdateRequest);
     }
 
-    @PutMapping("/{taskId}/assign")
+    @PatchMapping("/{taskId}/assign")
     public TaskResponse assignTask(@AuthenticationPrincipal CustomUserDetails ud,
             @PathVariable Long taskId,
             @Valid @RequestBody TaskAssignRequest taskAssignRequest) {
         return taskService.assign(ud, taskId, taskAssignRequest.assignee());
     }
 
-    @PutMapping("/{taskId}/status")
+    @PatchMapping("/{taskId}/status")
     public TaskResponse updateTaskStatus(@AuthenticationPrincipal CustomUserDetails ud,
             @PathVariable Long taskId,
             @Valid @RequestBody TaskUpdateStatusRequest taskUpdateStatusRequest) {

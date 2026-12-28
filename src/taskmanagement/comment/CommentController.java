@@ -13,7 +13,7 @@ import taskmanagement.security.CustomUserDetails;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/comments")
+@RequestMapping("/comments")
 public class CommentController {
     private final CommentService commentService;
 
@@ -28,12 +28,17 @@ public class CommentController {
         return commentService.create(taskId, ud.getId(), commentRequest.text());
     }
 
-    @GetMapping("/tasks/{taskId}")
-    public List<CommentResponse> getComments(@PathVariable Long taskId) {
-        return commentService.getAll(taskId);
+    @GetMapping()
+    public List<CommentResponse> getAll() {
+        return commentService.getAll();
     }
 
-    @PutMapping("/{commentId}")
+    @GetMapping("/tasks/{taskId}")
+    public List<CommentResponse> getCommentsOfTask(@PathVariable Long taskId) {
+        return commentService.getAllOfTask(taskId);
+    }
+
+    @PatchMapping("/{commentId}")
     public CommentResponse update(@AuthenticationPrincipal CustomUserDetails ud,
             @PathVariable Long commentId,
             @Valid @RequestBody CommentUpdateRequest commentUpdateRequest) {

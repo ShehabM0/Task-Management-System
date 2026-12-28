@@ -21,13 +21,13 @@ public class UserController {
         this.jwtUtil = jwtUtil;
     }
 
-    @PostMapping("/api/accounts")
+    @PostMapping("/accounts")
     public ResponseEntity<String> register(@Valid @RequestBody RegisterRequest req) {
         userService.register(req.email(), req.password());
         return ResponseEntity.status(HttpStatus.OK).body("User registered successfully.");
     }
 
-    @PostMapping("/api/auth/token")
+    @PostMapping("/auth/token")
     public ResponseEntity<Map<String, String>> login(@AuthenticationPrincipal CustomUserDetails ud) {
         return ResponseEntity.status(HttpStatus.OK).body(Map.of("token", jwtUtil.generateToken(ud.getEmail())));
     }

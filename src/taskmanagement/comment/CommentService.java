@@ -40,7 +40,13 @@ public class CommentService {
     }
 
     @Transactional
-    public List<CommentResponse> getAll(Long taskId) {
+    public List<CommentResponse> getAll() {
+        List<Comment> comments = commentRepository.findAll();
+        return comments.stream().map(CommentResponse::from).toList();
+    }
+
+    @Transactional
+    public List<CommentResponse> getAllOfTask(Long taskId) {
         taskService.getById(taskId);
         List<Comment> comments = commentRepository.findAllByTaskIdOrderByIdDesc(taskId);
         return comments.stream().map(CommentResponse::from).toList();

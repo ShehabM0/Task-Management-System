@@ -32,12 +32,12 @@ public class SecurityConfig {
                 .httpBasic(Customizer.withDefaults()) // enable basic HTTP authentication
                 .exceptionHandling(e -> e.authenticationEntryPoint(unauthHandler))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/accounts").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/token").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/accounts").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/token").authenticated()
 
-                        .requestMatchers("/api/tasks/**").authenticated()
+                        .requestMatchers("/tasks/**").authenticated()
 
-                        .requestMatchers("/api/comments/**").authenticated())
+                        .requestMatchers("/comments/**").authenticated())
                 .csrf(AbstractHttpConfigurer::disable) // allow modifying requests from tests
                 .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
