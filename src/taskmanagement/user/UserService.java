@@ -2,12 +2,11 @@ package taskmanagement.user;
 
 import jakarta.transaction.Transactional;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import taskmanagement.exception.EmailAlreadyExistsException;
-import taskmanagement.exception.UserNotFoundException;
-import taskmanagement.user.dto.RegisterRequest;
+
+import taskmanagement.user.exception.EmailAlreadyExistsException;
+import taskmanagement.user.exception.UserNotFoundException;
 
 import java.util.Locale;
 
@@ -25,7 +24,7 @@ public class UserService {
     public void register(String email, String password) {
         email = email.trim().toLowerCase(Locale.ROOT);
 
-        if(userRepository.existsByEmail(email))
+        if (userRepository.existsByEmail(email))
             throw new EmailAlreadyExistsException("Email already exists!");
 
         User user = new User();

@@ -5,9 +5,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import taskmanagement.comment.exception.CommentNotFoundException;
+import taskmanagement.comment.exception.CommentRequestNotAuthorizedException;
 import taskmanagement.exception.dto.ErrorResponse;
 import taskmanagement.exception.dto.FieldError;
 import taskmanagement.exception.dto.FieldErrorResponse;
+import taskmanagement.task.exception.TaskAssignNotAuthorizedException;
+import taskmanagement.task.exception.TaskNotFoundException;
+import taskmanagement.user.exception.EmailAlreadyExistsException;
+import taskmanagement.user.exception.UserNotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;

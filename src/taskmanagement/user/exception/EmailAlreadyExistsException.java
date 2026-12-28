@@ -1,4 +1,4 @@
-package taskmanagement.exception;
+package taskmanagement.user.exception;
 
 public class EmailAlreadyExistsException extends RuntimeException {
     public EmailAlreadyExistsException(String message) {
