@@ -1,51 +1,45 @@
 package taskmanagement.security.jwt;
 
-import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
+import java.util.UUID;
 
-@Component
+@Service
 public class JwtUtil {
-    @Value("${jwt.secret}")
-    private String jwtSecret;
-    @Value("${jwt.exp}") // ms
-    private String jwtExp;
-    private SecretKey key;
+    private final SecretKey key;
+    private final Long jwtExp; // ms
 
-    @PostConstruct
-    public void init() {
-        this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+    public JwtUtil(@Value("${jwt.secret}") String jwtSecret,
+                   @Value("${jwt.exp}") Long jwtExp) {
+        this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
+        this.jwtExp = jwtExp;
     }
 
     public String generateToken(String email) {
         Instant now = Instant.now();
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(email)
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plusMillis(Long.parseLong(jwtExp))))
+                .expiration(Date.from(now.plusMillis(jwtExp)))
                 .signWith(key)
                 .compact();
     }
 
-    public boolean validateToken(String token) {
-        try {
-            Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
-            return true;
-        } catch (JwtException e) {
-            System.out.println("JWT validation failed! " + e.getMessage());
-        }
-        return false;
-    }
-
-    public String getUserFromToken(String token) {
-        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().getSubject();
+    // Verifies signature, expiry. Throws JwtException
+    public Claims extractClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }

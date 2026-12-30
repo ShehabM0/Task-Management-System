@@ -2,12 +2,10 @@ package taskmanagement.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -18,28 +16,36 @@ import taskmanagement.security.jwt.JwtAuthFilter;
 
 @Configuration
 public class SecurityConfig {
-    private final JwtAuthEntryPoint unauthHandler;
+    private final JwtAuthEntryPoint unAuthHandler;
     private final JwtAuthFilter jwtAuthFilter;
 
-    public SecurityConfig(JwtAuthEntryPoint unauthHandler, JwtAuthFilter jwtAuthFilter) {
-        this.unauthHandler = unauthHandler;
+    public SecurityConfig(JwtAuthEntryPoint unAuthHandler, JwtAuthFilter jwtAuthFilter) {
+        this.unAuthHandler = unAuthHandler;
         this.jwtAuthFilter = jwtAuthFilter;
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .httpBasic(Customizer.withDefaults()) // enable basic HTTP authentication
-                .exceptionHandling(e -> e.authenticationEntryPoint(unauthHandler))
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                .exceptionHandling(e -> e.authenticationEntryPoint(unAuthHandler))
+
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/accounts").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/token").authenticated()
+                        .requestMatchers("/error").permitAll() // unAuthHandler
+
+                        .requestMatchers("/auth/register", "/auth/login").permitAll()
+                        .requestMatchers("/auth/logout").authenticated()
 
                         .requestMatchers("/tasks/**").authenticated()
 
-                        .requestMatchers("/comments/**").authenticated())
-                .csrf(AbstractHttpConfigurer::disable) // allow modifying requests from tests
-                .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        .requestMatchers("/comments/**").authenticated()
+                )
+
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
