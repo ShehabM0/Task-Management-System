@@ -13,6 +13,8 @@ import taskmanagement.exception.dto.FieldError;
 import taskmanagement.exception.dto.FieldErrorResponse;
 import taskmanagement.task.exception.TaskAccessNotAuthorizedException;
 import taskmanagement.task.exception.TaskNotFoundException;
+import taskmanagement.token.exception.RevokedTokenException;
+import taskmanagement.token.exception.TokenNotAuthorizedException;
 import taskmanagement.user.exception.EmailAlreadyExistsException;
 import taskmanagement.user.exception.UserNotFoundException;
 
@@ -103,5 +105,29 @@ public class GlobalExceptionHandler {
                                                 status.getReasonPhrase(),
                                                 ex.getMessage(),
                                                 LocalDateTime.now()));
+        }
+
+        @ExceptionHandler(RevokedTokenException.class)
+        public ResponseEntity<ErrorResponse> handleRevokedToken(
+                RevokedTokenException ex) {
+                HttpStatus status = HttpStatus.UNAUTHORIZED;
+                return ResponseEntity.status(status).body(
+                        new ErrorResponse(
+                                status.value(),
+                                status.getReasonPhrase(),
+                                ex.getMessage(),
+                                LocalDateTime.now()));
+        }
+
+        @ExceptionHandler(TokenNotAuthorizedException.class)
+        public ResponseEntity<ErrorResponse> handleTokenUnAuthorized(
+                TokenNotAuthorizedException ex) {
+                HttpStatus status = HttpStatus.FORBIDDEN;
+                return ResponseEntity.status(status).body(
+                        new ErrorResponse(
+                                status.value(),
+                                status.getReasonPhrase(),
+                                ex.getMessage(),
+                                LocalDateTime.now()));
         }
 }

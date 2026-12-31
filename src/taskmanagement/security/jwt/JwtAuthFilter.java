@@ -16,6 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import taskmanagement.cache.RedisService;
 import taskmanagement.security.UserDetailsServiceImpl;
 import taskmanagement.token.RevokedTokenService;
+import taskmanagement.token.TokenType;
 
 import java.io.IOException;
 
@@ -41,7 +42,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         if (jwt != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             try {
-                Claims claims = jwtUtil.extractClaims(jwt);
+                Claims claims = jwtUtil.extractClaims(jwt, TokenType.ACCESS);
                 String id = claims.getId(),
                         email = claims.getSubject();
 
