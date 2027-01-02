@@ -1,6 +1,7 @@
 package taskmanagement.auth;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.transaction.Transactional;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -11,8 +12,6 @@ import taskmanagement.security.jwt.JwtUtil;
 import taskmanagement.token.RevokedTokenService;
 import taskmanagement.token.TokenType;
 import taskmanagement.token.dto.Tokens;
-import taskmanagement.token.exception.RevokedTokenException;
-import taskmanagement.token.exception.TokenNotAuthorizedException;
 import taskmanagement.user.UserService;
 import taskmanagement.user.exception.EmailAlreadyExistsException;
 
@@ -62,10 +61,10 @@ public class AuthService {
         String refreshTokenId = refreshTokenClaims.getId();
         Instant refreshTokenExpiresAt = refreshTokenClaims.getExpiration().toInstant();
 
-        String senderEmail = refreshTokenClaims.getSubject(),
-                refreshTokenEmail = accessTokenClaims.getSubject();
-        if(!senderEmail.equals(refreshTokenEmail))
-            throw new TokenNotAuthorizedException("Unauthorized operation!");
+        String userEmail = accessTokenClaims.getSubject(),
+                refreshTokenEmail = refreshTokenClaims.getSubject();
+        if(!userEmail.equals(refreshTokenEmail))
+            throw new JwtException("Unauthorized operation!");
 
         revokedTokenService.revoke(accessTokenId, accessTokenExpiresAt);
         redisService.revokeToken(accessTokenId, accessTokenExpiresAt);
@@ -78,17 +77,18 @@ public class AuthService {
     @Transactional
     public Tokens refresh(String refreshToken) {
         Claims refreshTokenClaims = jwtUtil.extractClaims(refreshToken, TokenType.REFRESH);
+
         String refreshTokenId = refreshTokenClaims.getId();
         Instant refreshTokenExpiresAt = refreshTokenClaims.getExpiration().toInstant();
+        String email = refreshTokenClaims.getSubject();
+
+        userService.getByEmail(email);
 
         if(redisService.isTokenRevoked(refreshTokenId) || revokedTokenService.isRevoked(refreshTokenId))
-            throw new RevokedTokenException("Authentication Failed!");
+            throw new JwtException("Authentication Failed!");
 
         revokedTokenService.revoke(refreshTokenId, refreshTokenExpiresAt);
         redisService.revokeToken(refreshTokenId, refreshTokenExpiresAt);
-
-        String email = refreshTokenClaims.getSubject();
-        userService.getByEmail(email);
 
         return jwtUtil.generateTokens(email);
     }
