@@ -3,19 +3,16 @@ package taskmanagement.task;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
-import taskmanagement.security.CustomUserDetails;
 import taskmanagement.task.dto.TaskRequest;
 import taskmanagement.task.dto.TaskResponse;
 import taskmanagement.task.dto.TaskUpdateRequest;
 import taskmanagement.task.dto.TasksResponse;
-import taskmanagement.task.exception.TaskAccessNotAuthorizedException;
 import taskmanagement.task.exception.TaskNotFoundException;
 import taskmanagement.user.User;
 import taskmanagement.user.UserService;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 @Service
 public class TaskService {
@@ -67,11 +64,8 @@ public class TaskService {
     }
 
     @Transactional
-    public TaskResponse update(CustomUserDetails userDetails, Long taskId, TaskUpdateRequest taskUpdateRequest) {
+    public TaskResponse update(Long taskId, TaskUpdateRequest taskUpdateRequest) {
         Task task = getById(taskId);
-
-        if (!isAuthor(task, userDetails) && !isAssignee(task, userDetails))
-            throw new TaskAccessNotAuthorizedException("Only the author or assignee can update task!");
 
         String newTitle = taskUpdateRequest.title(),
                 newDescription = taskUpdateRequest.description();
@@ -85,11 +79,8 @@ public class TaskService {
     }
 
     @Transactional
-    public TaskResponse assign(CustomUserDetails userDetails, Long taskId, String assigneeEmail) {
+    public TaskResponse assign(Long taskId, String assigneeEmail) {
         Task task = getById(taskId);
-
-        if (!isAuthor(task, userDetails))
-            throw new TaskAccessNotAuthorizedException("User isn't the author of this task!");
 
         if (assigneeEmail.equalsIgnoreCase("none"))
             task.setAssignee(null);
@@ -102,31 +93,17 @@ public class TaskService {
     }
 
     @Transactional
-    public TaskResponse updateStatus(CustomUserDetails userDetails, Long taskId, TaskStatus taskStatus) {
+    public TaskResponse updateStatus(Long taskId, TaskStatus taskStatus) {
         Task task = getById(taskId);
-
-        if (!isAuthor(task, userDetails) && !isAssignee(task, userDetails))
-            throw new TaskAccessNotAuthorizedException("Only the author or assignee can change status!");
 
         task.setStatus(taskStatus);
         return TaskResponse.from(taskRepository.save(task));
     }
 
     @Transactional
-    public void delete(CustomUserDetails userDetails, Long taskId) {
+    public void delete(Long taskId) {
         Task task = getById(taskId);
 
-        if (!isAuthor(task, userDetails))
-            throw new TaskAccessNotAuthorizedException("Only the author can delete task!");
-
         taskRepository.delete(task);
-    }
-
-    private boolean isAuthor(Task task, CustomUserDetails userDetails) {
-        return Objects.equals(task.getAuthor().getId(), userDetails.getId());
-    }
-
-    private boolean isAssignee(Task task, CustomUserDetails userDetails) {
-        return task.getAssignee() != null && Objects.equals(task.getAssignee().getId(), userDetails.getId());
     }
 }

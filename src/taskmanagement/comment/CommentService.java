@@ -4,14 +4,12 @@ import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import taskmanagement.comment.dto.CommentResponse;
 import taskmanagement.comment.exception.CommentNotFoundException;
-import taskmanagement.comment.exception.CommentRequestNotAuthorizedException;
 import taskmanagement.task.Task;
 import taskmanagement.task.TaskService;
 import taskmanagement.user.User;
 import taskmanagement.user.UserService;
 
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class CommentService {
@@ -53,11 +51,8 @@ public class CommentService {
     }
 
     @Transactional
-    public CommentResponse update(Long uid, Long commentId, String text) {
+    public CommentResponse update(Long commentId, String text) {
         Comment comment = getById(commentId);
-
-        if (!isAuthor(comment, uid))
-            throw new CommentRequestNotAuthorizedException("Only the author can update comment!");
 
         comment.setText(text);
 
@@ -65,20 +60,13 @@ public class CommentService {
     }
 
     @Transactional
-    public void delete(Long uid, Long commentId) {
+    public void delete(Long commentId) {
         Comment comment = getById(commentId);
-
-        if (!isAuthor(comment, uid))
-            throw new CommentRequestNotAuthorizedException("Only the author can delete comment!");
 
         commentRepository.delete(comment);
     }
 
     private Comment getById(Long id) {
         return commentRepository.findById(id).orElseThrow(() -> new CommentNotFoundException("Comment not found!"));
-    }
-
-    private boolean isAuthor(Comment comment, Long uid) {
-        return Objects.equals(comment.getAuthor().getId(), uid);
     }
 }

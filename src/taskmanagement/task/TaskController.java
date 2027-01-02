@@ -3,6 +3,7 @@ package taskmanagement.task;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import taskmanagement.security.CustomUserDetails;
@@ -32,30 +33,30 @@ public class TaskController {
     }
 
     @PatchMapping("/{taskId}")
-    public TaskResponse updateTask(@AuthenticationPrincipal CustomUserDetails ud,
-            @PathVariable Long taskId,
+    @PreAuthorize("@taskAuthorization.isAuthorOrAssignee(#taskId, principal.id)")
+    public TaskResponse updateTask(@PathVariable Long taskId,
             @RequestBody TaskUpdateRequest taskUpdateRequest) {
-        return taskService.update(ud, taskId, taskUpdateRequest);
+        return taskService.update(taskId, taskUpdateRequest);
     }
 
     @PatchMapping("/{taskId}/assign")
-    public TaskResponse assignTask(@AuthenticationPrincipal CustomUserDetails ud,
-            @PathVariable Long taskId,
+    @PreAuthorize("@taskAuthorization.isAuthor(#taskId, principal.id)")
+    public TaskResponse assignTask(@PathVariable Long taskId,
             @Valid @RequestBody TaskAssignRequest taskAssignRequest) {
-        return taskService.assign(ud, taskId, taskAssignRequest.assignee());
+        return taskService.assign(taskId, taskAssignRequest.assignee());
     }
 
     @PatchMapping("/{taskId}/status")
-    public TaskResponse updateTaskStatus(@AuthenticationPrincipal CustomUserDetails ud,
-            @PathVariable Long taskId,
+    @PreAuthorize("@taskAuthorization.isAuthor(#taskId, principal.id)")
+    public TaskResponse updateTaskStatus(@PathVariable Long taskId,
             @Valid @RequestBody TaskUpdateStatusRequest taskUpdateStatusRequest) {
-        return taskService.updateStatus(ud, taskId, taskUpdateStatusRequest.status());
+        return taskService.updateStatus(taskId, taskUpdateStatusRequest.status());
     }
 
     @DeleteMapping("/{taskId}")
+    @PreAuthorize("@taskAuthorization.isAuthor(#taskId, principal.id)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@AuthenticationPrincipal CustomUserDetails ud,
-            @PathVariable Long taskId) {
-        taskService.delete(ud, taskId);
+    public void delete(@PathVariable Long taskId) {
+        taskService.delete(taskId);
     }
 }

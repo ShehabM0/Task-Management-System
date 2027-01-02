@@ -3,6 +3,7 @@ package taskmanagement.comment;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import taskmanagement.comment.dto.CommentRequest;
@@ -39,16 +40,16 @@ public class CommentController {
     }
 
     @PatchMapping("/{commentId}")
-    public CommentResponse update(@AuthenticationPrincipal CustomUserDetails ud,
-            @PathVariable Long commentId,
+    @PreAuthorize("@commentAuthorization.isAuthor(#commentId, principal.id)")
+    public CommentResponse update(@PathVariable Long commentId,
             @Valid @RequestBody CommentUpdateRequest commentUpdateRequest) {
-        return commentService.update(ud.getId(), commentId, commentUpdateRequest.text());
+        return commentService.update(commentId, commentUpdateRequest.text());
     }
 
     @DeleteMapping("/{commentId}")
+    @PreAuthorize("@commentAuthorization.isAuthor(#commentId, principal.id)")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@AuthenticationPrincipal CustomUserDetails ud,
-            @PathVariable Long commentId) {
-        commentService.delete(ud.getId(), commentId);
+    public void delete(@PathVariable Long commentId) {
+        commentService.delete(commentId);
     }
 }
